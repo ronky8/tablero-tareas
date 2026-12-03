@@ -198,25 +198,52 @@ dialog::backdrop { background: rgba(10, 14, 28, .45); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; box-shadow: var(--shadow-lift); z-index: 20; max-width: calc(100vw - 32px); }
 
 @media (max-width: 900px) { .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.filters-btn { display: none; }
+.filters-btn svg { width: 16px; height: 16px; }
+.fcount { font-family: var(--font-mono); font-size: 11px; background: var(--accent); color: var(--accent-fg); border-radius: 99px; padding: 0 6px; line-height: 16px; }
+.tab-ind { display: none; }
+
+/* Phone: app-like layout — fixed header, swipeable lanes, only the cards scroll */
 @media (max-width: 760px) {
-  .top h1 { font-size: 22px; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .wrap { height: 100dvh; gap: 10px; padding-top: max(12px, env(safe-area-inset-top, 0px)); padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  .wrap > * { flex: none; }
+  .top { gap: 8px; }
+  .top h1 { font-size: 20px; }
+  .top .date { display: none; }
   .top > div:first-child { width: 100%; }
   .top-actions { width: 100%; flex-wrap: nowrap; }
   .sync { flex: 1; min-width: 0; justify-content: center; }
   #syncText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .top-actions .btn { flex: none; }
-  .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .stat { padding: 8px 10px; }
-  .stat .v { font-size: 20px; }
-  .stat .k { font-size: 10px; letter-spacing: .04em; }
-  .summary .stat:nth-child(n+4) { display: none; }
-  .lane-tabs { display: flex; }
-  .board { grid-template-columns: minmax(0, 1fr); }
-  .lane:not(.active) { display: none; }
-  .lane-head { display: none; }
-  .lane-body { padding-top: 10px; }
-  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  #newBtn .lbl { display: none; }
+  #newBtn { font-size: 18px; line-height: 1; padding: 7px 13px; }
+  .filters-btn { display: inline-flex; }
+  .summary { display: none; }
+  .toolbar, .legend { display: none; }
+  body.show-filters .toolbar, body.show-filters .legend { display: flex; }
   .toolbar label.check { width: 100%; }
+
+  .lane-tabs { display: flex; position: relative; }
+  .lane-tabs button { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; transition: color .2s; }
+  .lane-tabs button[aria-selected="true"] { color: var(--fg); }
+  .tab-ind { display: block; position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; background: var(--surface); box-shadow: var(--card-shadow), var(--shadow); border-radius: calc(var(--r-card) - 3px); will-change: transform, width; }
+
+  .board {
+    flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; gap: 12px;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+    padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+    scroll-padding: 0 16px; scrollbar-width: none;
+  }
+  .board::-webkit-scrollbar { display: none; }
+  .lane { flex: 0 0 100%; min-width: 0; min-height: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .lane-head { display: none; }
+  .lane-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding-top: 10px; padding-bottom: 14px; }
+  .quick { padding-top: 6px; }
+  .card { cursor: default; }
+  .mv { padding: 6px 10px; }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
@@ -335,7 +362,8 @@ dialog { border-radius: var(--r-dialog); }
 :root[data-skin="te"] dialog, :root[data-skin="te"] .menu-panel { border-color: #000; }
 :root[data-skin="te"] .count { background: transparent; }
 :root[data-skin="te"] .lane-tabs { background: transparent; border-bottom: 1px solid #000; padding: 0; }
-:root[data-skin="te"] .lane-tabs button[aria-selected="true"] { box-shadow: inset 0 -2px 0 #000; background: transparent; }
+:root[data-skin="te"] .lane-tabs button[aria-selected="true"] { background: transparent; }
+:root[data-skin="te"] .tab-ind { top: auto; bottom: -1px; height: 2px; background: #000; box-shadow: none; }
 </style>
 <script>
   // apply the saved style before first paint (or ?skin= for previews)
@@ -380,7 +408,8 @@ dialog { border-radius: var(--r-dialog); }
           <button type="button" id="mImport"><b>Importar tareas de una copia…</b><span>Añade las tareas de un .json (también del tablero local).</span></button>
         </div>
       </details>
-      <button class="btn primary" id="newBtn" type="button">+ Nueva</button>
+      <button class="btn filters-btn" id="filtersBtn" type="button" aria-expanded="false" aria-label="Filtros y búsqueda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span class="fcount" id="fCount" hidden></span></button>
+      <button class="btn primary" id="newBtn" type="button" aria-label="Nueva tarea">+<span class="lbl"> Nueva</span></button>
     </div>
   </header>
 
@@ -546,6 +575,7 @@ dialog { border-radius: var(--r-dialog); }
   const TOMBSTONE_DAYS = 30;
   const $ = (id) => document.getElementById(id);
   const DEMO = new URLSearchParams(location.search).has('demo');
+  const FINE_POINTER = window.matchMedia('(pointer: fine)').matches;
 
   // ================= skins =================
   const SKINS = {
@@ -1066,20 +1096,53 @@ dialog { border-radius: var(--r-dialog); }
     edit.addEventListener('click', openColors);
     $('legend').replaceChildren(...items, edit);
   }
+  // ---- phone lanes: swipe carousel + tab indicator ----
+  const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
+  const tabInd = el('span', 'tab-ind');
+  function laneStep() {
+    const lanes = $('board').querySelectorAll('.lane');
+    return lanes.length > 1 ? lanes[1].offsetLeft - lanes[0].offsetLeft : $('board').clientWidth;
+  }
+  function laneIndex(id) { return Math.max(0, STATUSES.findIndex((s) => s.id === id)); }
+  function scrollToLane(i, smooth) {
+    const b = $('board');
+    b.scrollTo({ left: i * laneStep(), behavior: smooth ? 'smooth' : 'auto' });
+  }
+  function updateIndicator() {
+    if (!isPhone()) return;
+    const btns = [...$('laneTabs').querySelectorAll('button')]; if (!btns.length) return;
+    const step = laneStep() || 1;
+    const p = Math.max(0, Math.min(btns.length - 1, $('board').scrollLeft / step));
+    const i = Math.min(btns.length - 1, Math.floor(p)), f = p - i;
+    const a = btns[i], b = btns[Math.min(i + 1, btns.length - 1)];
+    const x = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * f;
+    const w = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * f;
+    tabInd.style.transform = 'translateX(' + x + 'px)'; tabInd.style.width = w + 'px';
+    const idx = Math.round(p);
+    btns.forEach((btn, k) => btn.setAttribute('aria-selected', k === idx ? 'true' : 'false'));
+    activeLane = STATUSES[idx].id;
+  }
+  let laneSaveT = null, indRaf = 0;
+  $('board').addEventListener('scroll', () => {
+    if (!indRaf) indRaf = requestAnimationFrame(() => { indRaf = 0; updateIndicator(); });
+    clearTimeout(laneSaveT);
+    laneSaveT = setTimeout(() => { try { localStorage.setItem('tablero.lane', activeLane); } catch (e) {} }, 200);
+  }, { passive: true });
+  window.addEventListener('resize', () => { if (isPhone()) { scrollToLane(laneIndex(activeLane), false); updateIndicator(); } });
   function renderTabs() {
-    $('laneTabs').replaceChildren(...STATUSES.map((s) => {
+    $('laneTabs').replaceChildren(tabInd, ...STATUSES.map((s, i) => {
       const b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', activeLane === s.id ? 'true' : 'false');
       const d = el('span', 'dot'); d.style.background = s.color;
       b.append(d, document.createTextNode(s.label), el('span', 'n', String(inLane(s.id).filter(visible).length)));
-      b.addEventListener('click', () => { activeLane = s.id; try { localStorage.setItem('tablero.lane', s.id); } catch (e) {} quickOpen = null; render(); });
+      b.addEventListener('click', () => { quickOpen = null; scrollToLane(i, true); });
       return b;
     }));
   }
   function cardFor(t) {
     const today = todayISO();
     const c = el('article', 'card' + (t.status === 'hecho' ? ' done' : '') + (t.color ? ' colored' : ''));
-    c.dataset.id = t.id; c.draggable = true;
+    c.dataset.id = t.id; c.draggable = FINE_POINTER;
     if (t.color) c.style.setProperty('--card-c', cvar(t.color));
     const title = el('button', 'title', t.title || '(sin título)'); title.type = 'button';
     title.addEventListener('click', () => openEditor(t.id));
@@ -1116,6 +1179,9 @@ dialog { border-radius: var(--r-dialog); }
     const board = $('board');
     const qOld = quickOpen ? document.getElementById('quick-' + quickOpen) : null;
     const qVal = qOld ? qOld.value : '', qFocus = qOld && document.activeElement === qOld;
+    const prevLeft = board.scrollLeft;
+    const prevTops = [...board.querySelectorAll('.lane-body')].map((b) => b.scrollTop);
+    const firstPaint = !board.children.length;
     board.replaceChildren();
     STATUSES.forEach((s) => {
       const lane = el('section', 'lane' + (activeLane === s.id ? ' active' : '')); lane.style.setProperty('--lane-c', s.color);
@@ -1137,8 +1203,15 @@ dialog { border-radius: var(--r-dialog); }
       if (s.id !== 'hecho') lane.appendChild(quickAdd(s.id));
       board.appendChild(lane);
     });
+    board.querySelectorAll('.lane-body').forEach((b, i) => { if (prevTops[i]) b.scrollTop = prevTops[i]; });
+    if (firstPaint) { if (isPhone()) scrollToLane(laneIndex(activeLane), false); }
+    else board.scrollLeft = prevLeft;
+    updateIndicator();
     const qNew = quickOpen ? document.getElementById('quick-' + quickOpen) : null;
-    if (qNew && qOld) { qNew.value = qVal; if (qFocus) qNew.focus(); }
+    if (qNew && qOld) { qNew.value = qVal; if (qFocus) qNew.focus({ preventScroll: true }); }
+    // filter badge (phone)
+    const nf = [filters.q, filters.prio, filters.tag, filters.color].filter(Boolean).length;
+    $('fCount').hidden = !nf; $('fCount').textContent = String(nf);
   }
   function quickAdd(status) {
     const wrap = el('div', 'quick');
@@ -1377,6 +1450,12 @@ dialog { border-radius: var(--r-dialog); }
   // ================= filters & shortcuts =================
   try { const r = localStorage.getItem('tablero.recent'); if (r !== null) filters.recent = r === '1'; const l = localStorage.getItem('tablero.lane'); if (STATUSES.some((s) => s.id === l)) activeLane = l; } catch (e) {}
   $('fRecent').checked = filters.recent;
+  $('filtersBtn').addEventListener('click', () => {
+    const on = document.body.classList.toggle('show-filters');
+    $('filtersBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) setTimeout(() => $('q').focus({ preventScroll: true }), 50);
+    requestAnimationFrame(updateIndicator);
+  });
   $('q').addEventListener('input', (e) => { filters.q = e.target.value.trim(); render(); });
   $('fPrio').addEventListener('change', (e) => { filters.prio = e.target.value; render(); });
   $('fTag').addEventListener('change', (e) => { filters.tag = e.target.value; render(); });

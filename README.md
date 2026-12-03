@@ -4,7 +4,7 @@ Tablero personal tipo Kanban (Pendiente · En curso · Hecho) que se instala com
 
 - Prioridad, fecha límite, proyecto, códigos de colores e imágenes adjuntas.
 - Funciona sin conexión: los cambios se guardan en el dispositivo.
-- Se sincroniza con **tu Google Drive** (carpeta «Tablero de tareas»). La app solo puede acceder a los archivos que ella misma crea.
+- Se sincroniza **en tiempo real** entre dispositivos con Firebase (Firestore), iniciando sesión con Google. Las reglas de Firestore solo dejan a cada usuario leer y escribir sus propios datos.
 
 App: https://ronky8.github.io/tablero-tareas/
 

@@ -1,7 +1,7 @@
 {
   "name": "Tablero de tareas",
   "short_name": "Tareas",
-  "description": "Tablero personal de tareas: pendiente, en curso y hecho. Sincronizado con Google Drive.",
+  "description": "Tablero personal de tareas: pendiente, en curso y hecho. Sincronizado en tiempo real.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

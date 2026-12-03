@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3446c9">
+<meta name="theme-color" content="#050607">
 <meta name="description" content="Tablero personal de tareas: pendiente, en curso y hecho. Sincronizado con Google Drive.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -219,7 +219,132 @@ dialog::backdrop { background: rgba(10, 14, 28, .45); }
   .toolbar label.check { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ================= Skins: shape + weight tokens (defaults = original look) ================= */
+:root { --primary: var(--accent); --primary-fg: var(--accent-fg); --card-shadow: var(--shadow);
+  --r-btn: 8px; --r-card: 10px; --r-task: 10px; --r-lane: 12px; --r-chip: 6px; --r-pill: 99px; --r-dialog: 14px;
+  --fw-head: 700; --fw-title: 600; --ls-head: -.01em; }
+.btn, .toolbar input[type="search"], .toolbar select, .field input, .field select, .field textarea, .legend-row input, .quick-form textarea, .mv, .quick-btn, .menu-panel button, .menu-row select { border-radius: var(--r-btn); }
+.stat, .menu-panel, .banner, .lane-empty, .dropzone, .lane-tabs, .thumb { border-radius: var(--r-card); }
+.lane-tabs button { border-radius: calc(var(--r-card) - 3px); }
+.card { border-radius: var(--r-task); box-shadow: var(--card-shadow); }
+.lane, .lane-body { border-radius: var(--r-lane); }
+.chip { border-radius: var(--r-chip); }
+.sync, .legend-item, .swatch span, .count { border-radius: var(--r-pill); }
+dialog { border-radius: var(--r-dialog); }
+.btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+.top h1 { font-weight: var(--fw-head); letter-spacing: var(--ls-head); }
+.card .title { font-weight: var(--fw-title); }
+.menu-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; }
+.menu-row label b { font-weight: 600; }
+.menu-row select { border: 1px solid var(--line); background: var(--bg); padding: 5px 8px; }
+
+/* chromatic palettes for dark / light skins (independent of the OS theme) */
+:root[data-skin="linear"], :root[data-skin="raycast"] {
+  --c-rojo: #ec6b6b; --c-naranja: #f0954a; --c-amarillo: #e8c040; --c-verde: #5cc480;
+  --c-turquesa: #3fc0c8; --c-azul: #6f96f0; --c-morado: #ac80ec; --c-rosa: #ec78b8; color-scheme: dark;
+}
+:root[data-skin="things"], :root[data-skin="te"] {
+  --c-rojo: #d64545; --c-naranja: #e07b22; --c-amarillo: #d4a514; --c-verde: #3a9a5b;
+  --c-turquesa: #1f9aa3; --c-azul: #3a6fd8; --c-morado: #8a4fd0; --c-rosa: #d24f9a; color-scheme: light;
+}
+
+/* Linear — midnight precision instrument */
+:root[data-skin="linear"] {
+  --bg: #08090a; --surface: #111213; --surface-2: #0c0d0e; --fg: #f7f8f8; --muted: #8a8f98; --line: #23252a;
+  --accent: #8b8ff6; --accent-fg: #08090a; --accent-soft: rgba(113, 112, 255, .16);
+  --primary: #e4f222; --primary-fg: #08090a;
+  --todo: #d9a53a; --doing: #8b8ff6; --done: #27a644; --danger: #eb5757;
+  --danger-soft: rgba(235, 87, 87, .15); --warn-soft: rgba(217, 165, 58, .15); --ok-soft: rgba(39, 166, 68, .15);
+  --shadow: none; --card-shadow: none; --shadow-lift: 0 4px 32px rgba(8, 9, 10, .6), 0 0 0 1px #23252a;
+  --font-ui: "Inter", system-ui, sans-serif; --font-head: "Inter", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --r-btn: 6px; --r-card: 12px; --r-task: 8px; --r-lane: 12px; --r-chip: 4px; --r-dialog: 12px;
+  --fw-head: 510; --fw-title: 510; --ls-head: -.015em;
+}
+:root[data-skin="linear"] body { font-feature-settings: "cv01", "ss03"; letter-spacing: -.005em; }
+:root[data-skin="linear"] .card { background: #141516; }
+:root[data-skin="linear"] .lane { border: 1px solid var(--line); border-top: 2px solid var(--lane-c); }
+:root[data-skin="linear"] .stat .v { font-weight: 510; }
+
+/* Raycast — midnight command center, coral neon */
+:root[data-skin="raycast"] {
+  --bg: #050607; --surface: #111214; --surface-2: #0a0b0d; --fg: #ffffff; --muted: #9c9c9d; --line: #1f2023;
+  --accent: #ff6363; --accent-fg: #ffffff; --accent-soft: #3a1f20;
+  --primary: #e6e6e6; --primary-fg: #07080a;
+  --todo: #ffc531; --doing: #56c2ff; --done: #59d499; --danger: #ff6363;
+  --danger-soft: #3a1f20; --warn-soft: #352c12; --ok-soft: #14302a;
+  --shadow: none; --card-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .6);
+  --shadow-lift: 0 24px 60px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .06);
+  --font-ui: "Inter", system-ui, sans-serif; --font-head: "Inter", system-ui, sans-serif; --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+  --r-btn: 8px; --r-card: 12px; --r-task: 10px; --r-lane: 14px; --r-chip: 6px; --r-dialog: 16px;
+  --fw-head: 500; --fw-title: 500; --ls-head: .004em;
+}
+:root[data-skin="raycast"] .card { background: linear-gradient(180deg, #16171a, #111214); }
+:root[data-skin="raycast"] .lane { border: 1px solid var(--line); border-top: 1px solid var(--line); }
+:root[data-skin="raycast"] .lane-head h2, :root[data-skin="raycast"] .stat .k { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .07em; font-size: 11px; font-weight: 500; }
+:root[data-skin="raycast"] .stat .v { font-weight: 500; }
+:root[data-skin="raycast"] .chip.tag { background: rgba(255, 255, 255, .07); color: #e6e6e6; }
+:root[data-skin="raycast"] .banner { background: var(--surface); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+
+/* Things — Apple keynote at half volume */
+:root[data-skin="things"] {
+  --bg: #f2f5f7; --surface: #ffffff; --surface-2: #e8edf1; --fg: #303336; --muted: #6c7480; --line: #dfe3e8;
+  --accent: #2576eb; --accent-fg: #ffffff; --accent-soft: #e3edfd;
+  --primary: #2576eb; --primary-fg: #ffffff;
+  --todo: #e09b0b; --doing: #2576eb; --done: #2e9e5b; --danger: #e5484d;
+  --danger-soft: #fde8e8; --warn-soft: #fdf3dc; --ok-soft: #e3f4ea;
+  --shadow: 0 1px 2px rgba(48, 51, 54, .06); --card-shadow: 0 1px 2px rgba(48, 51, 54, .06), 0 3px 10px rgba(48, 51, 54, .06);
+  --shadow-lift: 0 14px 44px rgba(48, 51, 54, .2);
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --r-btn: 10px; --r-card: 16px; --r-task: 12px; --r-lane: 18px; --r-chip: 6px; --r-dialog: 18px;
+  --fw-head: 700; --fw-title: 600; --ls-head: 0;
+}
+:root[data-skin="things"] .card { border-color: transparent; }
+:root[data-skin="things"] .card.colored { border-left-color: var(--card-c); }
+:root[data-skin="things"] .lane { border-top: 0; }
+:root[data-skin="things"] .stat { border-color: transparent; box-shadow: var(--card-shadow); }
+
+/* teenage engineering — industrial catalogue under studio light */
+:root[data-skin="te"] {
+  --bg: #f6f8f7; --surface: #ffffff; --surface-2: transparent; --fg: #000000; --muted: #6b6b6b; --line: #e5e5e5;
+  --accent: #0f0e12; --accent-fg: #ffffff; --accent-soft: #e8ebea;
+  --primary: #0f0e12; --primary-fg: #f6f8f7;
+  --todo: #000000; --doing: #000000; --done: #b2b2b2; --danger: #d97b00;
+  --danger-soft: #fcefd9; --warn-soft: #fcefd9; --ok-soft: #eceeed;
+  --shadow: none; --card-shadow: none; --shadow-lift: none;
+  --font-ui: "Inter", "Helvetica Neue", Arial, sans-serif; --font-head: "Inter", "Helvetica Neue", Arial, sans-serif; --font-mono: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --r-btn: 0; --r-card: 0; --r-task: 0; --r-lane: 0; --r-chip: 0; --r-pill: 0; --r-dialog: 0;
+  --fw-head: 300; --fw-title: 400; --ls-head: -.02em;
+}
+:root[data-skin="te"] .top h1 { font-size: 34px; }
+:root[data-skin="te"] .lane { border-top: 1px solid #000; }
+:root[data-skin="te"] .lane-head { padding-left: 0; padding-right: 0; }
+:root[data-skin="te"] .lane-head h2 { font-weight: 300; font-size: 19px; text-transform: lowercase; }
+:root[data-skin="te"] .lane-body, :root[data-skin="te"] .quick { padding-left: 0; padding-right: 0; }
+:root[data-skin="te"] .lane-body.over { background: #eceeed; }
+:root[data-skin="te"] .stat { border: 0; border-top: 1px solid #000; background: transparent; padding-left: 0; }
+:root[data-skin="te"] .stat .k { text-transform: lowercase; letter-spacing: 0; font-weight: 400; font-size: 12px; }
+:root[data-skin="te"] .stat .v { font-weight: 300; font-size: 30px; }
+:root[data-skin="te"] .card:hover { border-color: #000; }
+:root[data-skin="te"] .card.colored { background: var(--surface); }
+:root[data-skin="te"] .chip { background: transparent; border: 1px solid var(--line); }
+:root[data-skin="te"] .chip.color { border-color: var(--card-c); background: var(--card-c); color: #fff; }
+:root[data-skin="te"] .chip.prio-alta, :root[data-skin="te"] .chip.due.overdue { border-color: var(--danger); background: transparent; }
+:root[data-skin="te"] dialog, :root[data-skin="te"] .menu-panel { border-color: #000; }
+:root[data-skin="te"] .count { background: transparent; }
+:root[data-skin="te"] .lane-tabs { background: transparent; border-bottom: 1px solid #000; padding: 0; }
+:root[data-skin="te"] .lane-tabs button[aria-selected="true"] { box-shadow: inset 0 -2px 0 #000; background: transparent; }
 </style>
+<script>
+  // apply the saved style before first paint (or ?skin= for previews)
+  (function () {
+    var p = new URLSearchParams(location.search).get('skin'), s = 'raycast';
+    try { var saved = localStorage.getItem('tablero.skin'); s = p !== null ? p : (saved !== null ? saved : 'raycast'); } catch (e) { s = p !== null ? p : 'raycast'; }
+    if (s) document.documentElement.dataset.skin = s;
+  })();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -240,6 +365,16 @@ dialog::backdrop { background: rgba(10, 14, 28, .45); }
           <button type="button" id="mDisconnect" hidden><b>Desconectar Google Drive</b><span>Tus tareas siguen en este dispositivo.</span></button>
           <hr>
           <button type="button" id="mColors"><b>Editar códigos de colores…</b><span>Pon nombre a cada color (p. ej. Rojo = Cliente).</span></button>
+          <div class="menu-row">
+            <label for="skinSel"><b>Estilo</b></label>
+            <select id="skinSel">
+              <option value="">Original</option>
+              <option value="linear">Linear</option>
+              <option value="things">Things</option>
+              <option value="raycast">Raycast</option>
+              <option value="te">Industrial</option>
+            </select>
+          </div>
           <hr>
           <button type="button" id="mExport"><b>Descargar copia de seguridad</b><span>Un .json con todas las tareas e imágenes.</span></button>
           <button type="button" id="mImport"><b>Importar tareas de una copia…</b><span>Añade las tareas de un .json (también del tablero local).</span></button>
@@ -410,6 +545,30 @@ dialog::backdrop { background: rgba(10, 14, 28, .45); }
   const MAX_IMG_SIDE = 1600;
   const TOMBSTONE_DAYS = 30;
   const $ = (id) => document.getElementById(id);
+  const DEMO = new URLSearchParams(location.search).has('demo');
+
+  // ================= skins =================
+  const SKINS = {
+    '': { theme: '#3446c9', fonts: '' },
+    linear: { theme: '#08090a', fonts: 'family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500' },
+    things: { theme: '#f2f5f7', fonts: '' },
+    raycast: { theme: '#050607', fonts: 'family=Inter:wght@300..700&family=Geist+Mono:wght@400;500' },
+    te: { theme: '#f6f8f7', fonts: 'family=Inter:wght@300..700' },
+  };
+  function applySkin(s, save) {
+    if (!(s in SKINS)) s = '';
+    if (s) document.documentElement.dataset.skin = s; else delete document.documentElement.dataset.skin;
+    const f = SKINS[s].fonts;
+    if (f && !document.querySelector('link[data-skin-font="' + s + '"]')) {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.skinFont = s;
+      l.href = 'https://fonts.googleapis.com/css2?' + f + '&display=swap'; document.head.appendChild(l);
+    }
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = SKINS[s].theme;
+    $('skinSel').value = s;
+    if (save) { try { localStorage.setItem('tablero.skin', s); } catch (e) {} }
+  }
+  applySkin(document.documentElement.dataset.skin || '', false);
+  $('skinSel').addEventListener('change', (e) => applySkin(e.target.value, true));
 
   // ================= state =================
   let state = { tasks: [], colors: {}, colorsUpdatedAt: '' };
@@ -521,6 +680,7 @@ dialog::backdrop { background: rgba(10, 14, 28, .45); }
 
   // Every local change goes through here
   function changed() {
+    if (DEMO) { render(); return; }
     editVersion++;
     pruneTombstones();
     saveState().then(() => { if (bc) bc.postMessage('changed'); });
@@ -1237,7 +1397,28 @@ dialog::backdrop { background: rgba(10, 14, 28, .45); }
   setInterval(() => { if (document.visibilityState === 'visible' && tokenValid()) sync(false); }, 60000);
 
   // ================= start =================
+  function demoState() {
+    const t = todayISO(), now = nowISO();
+    const mk = (title, status, priority, due, tag, color, notes, order, extra) => Object.assign({ id: newId(), title, notes: notes || '', status, priority, due, tag, color, images: [], order, createdAt: now, updatedAt: now, doneAt: status === 'hecho' ? addDays(t, -order - 1) : '', deletedAt: '' }, extra || {});
+    return {
+      colors: { rojo: 'Cliente', azul: 'Interno', verde: 'Personal' }, colorsUpdatedAt: now,
+      tasks: [
+        mk('Revisar propuesta de renovación de pólizas', 'pendiente', 'alta', addDays(t, 1), 'Renovaciones', 'rojo', 'Comparar condiciones con la oferta del año pasado.', 0),
+        mk('Preparar informe trimestral de incidencias', 'pendiente', 'media', addDays(t, 5), 'Informes', 'azul', '', 1),
+        mk('Actualizar inventario de portátiles', 'pendiente', 'baja', '', 'Sistemas', '', '', 2),
+        mk('Migrar buzones compartidos a Exchange Online', 'curso', 'alta', addDays(t, -2), 'Sistemas', 'azul', 'Quedan 3 buzones del área comercial.', 0, { images: [{ id: 'demo-img', name: 'captura.png', mime: 'image/png', driveId: '' }] }),
+        mk('Llamar a proveedor por la factura de noviembre', 'curso', 'media', t, 'Proveedores', 'rojo', '', 1),
+        mk('Renovar certificado SSL de la intranet', 'hecho', 'alta', '', 'Sistemas', 'azul', '', 0),
+        mk('Reservar vacaciones de Navidad', 'hecho', 'baja', '', 'Personal', 'verde', '', 1),
+      ],
+    };
+  }
   async function start() {
+    if (DEMO) {
+      state = demoState(); render(); setSync('off', 'Modo demo');
+      banner('Esto es una demo con tareas de ejemplo: los cambios no se guardan.');
+      return;
+    }
     try { const s = await store('kv', 'get', 'state'); if (s) state = cleanState(s); } catch (e) {}
     try { const m = await store('kv', 'get', 'meta'); if (m) meta = Object.assign(meta, m, { pendingDeletes: Array.isArray(m.pendingDeletes) ? m.pendingDeletes : [] }); } catch (e) {}
     render();
